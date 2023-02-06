@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app
+  xmlns="https://jakarta.ee/xml/ns/jakartaee"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_5_0.xsd"
+  metadata-complete="false"
+  version="5.0">
+  
+   <servlet>
+        <servlet-name>SkierServlet</servlet-name>
+        <servlet-class>SkierServlet</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>ResortServlet</servlet-name>
+        <servlet-class>ResortServlet</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>StatisticServlet</servlet-name>
+        <servlet-class>StatisticServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>SkierServlet</servlet-name>
+        <url-pattern>/skiers/*</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>ResortServlet</servlet-name>
+        <url-pattern>/resorts/*</url-pattern>
+    </servlet-mapping>
+        <servlet-mapping>
+        <servlet-name>StatisticServlet</servlet-name>
+        <url-pattern>/statistics/*</url-pattern>
+    </servlet-mapping>
+
+</web-app>
