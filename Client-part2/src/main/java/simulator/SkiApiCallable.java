@@ -76,7 +76,7 @@ public class SkiApiCallable implements Callable<List<ResultInfo>> {
 	        result.add(new ResultInfo(requestTime, System.currentTimeMillis() - requestTime,
 	                response.getStatusCode()));
 	      } catch (ApiException e) {
-	    	  localFailThreadCounter++;
+	    	//  localFailThreadCounter++;
 	       
 	        logger.finest("ApiException occurred"+e);
 	        e.printStackTrace();
@@ -87,11 +87,13 @@ public class SkiApiCallable implements Callable<List<ResultInfo>> {
 	        while (retries < MAX_RETRIES) {
 	            try {
 	                Thread.sleep(1000); // wait for 1 second before retrying
-	                apiInstance.writeNewLiftRide(liftRide, 1, "2022", "1", skierId);
+	                ApiResponse <Void> response  = apiInstance.writeNewLiftRideWithHttpInfo(liftRide, 1, "2022", "1", skierId);
+	                result.add(new ResultInfo(requestTime, System.currentTimeMillis() - requestTime,
+	    	                response.getStatusCode()));
 	                localSuccessThreadCounter++;
 	                break; // exit the loop if the request is successful
 	            } catch (ApiException ex) {
-	                localFailThreadCounter++;
+	               // localFailThreadCounter++;
 	                logger.finest("ApiException occurred: " + ex);
 	                ex.printStackTrace();
 	                retries++;
@@ -100,8 +102,13 @@ public class SkiApiCallable implements Callable<List<ResultInfo>> {
 	                ex.printStackTrace();
 	                Thread.currentThread().interrupt(); // restore the interrupted status
 	                break;
-	            }}
+	            }
+	        }
+	        if(retries==5)  
+	        {
+	        	localFailThreadCounter++;	
 	        result.add(new ResultInfo(requestTime, System.currentTimeMillis() - requestTime, e.getCode()));
+	        }
 	        
 	      }
 	    }

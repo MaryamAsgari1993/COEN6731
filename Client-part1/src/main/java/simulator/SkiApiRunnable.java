@@ -3,7 +3,6 @@ import java.util.Random;
 import java.util.concurrent.CountDownLatch;
 import java.util.logging.Logger;
 
-//import org.apache.logging.log4j.Logger;
 
 import io.swagger.client.ApiClient;
 import io.swagger.client.ApiException;
@@ -46,7 +45,7 @@ public class SkiApiRunnable implements Runnable {
 	    this.client = apiInstance.getApiClient();
 	    client.setBasePath(urlBase);
 	  }
-
+	 
 
 	  @Override
 	  public void run() {
@@ -66,29 +65,32 @@ public class SkiApiRunnable implements Runnable {
 	        apiInstance.writeNewLiftRide(liftRide, 1, "2022", "1", skierId);
 	        localSuccessThreadCounter++;
 	      } catch (ApiException e) {
-	    	  localFailThreadCounter++;
+	    	//  localFailThreadCounter++;
 	       
 	        logger.finest("ApiException occurred"+e);
 	        e.printStackTrace();
+	        
 	        //Retry the request up to 5 times before counting it as a failed request
 	        int retries = 0;
 	        while (retries < MAX_RETRIES) {
 	            try {
-	                Thread.sleep(1000); // wait for 1 second before retrying
+	               Thread.sleep(1000); // wait for 1 second before retrying
 	                apiInstance.writeNewLiftRide(liftRide, 1, "2022", "1", skierId);
 	                localSuccessThreadCounter++;
 	                break; // exit the loop if the request is successful
 	            } catch (ApiException ex) {
-	                localFailThreadCounter++;
-	                logger.finest("ApiException occurred: " + ex);
-	                ex.printStackTrace();
-	                retries++;
-	            } catch (InterruptedException ex) {
-	                logger.finest("InterruptedException occurred: " + ex);
-	                ex.printStackTrace();
-	                Thread.currentThread().interrupt(); // restore the interrupted status
-	                break;
-	            }}
+		               // localFailThreadCounter++;
+		                logger.finest("ApiException occurred: " + ex);
+		                ex.printStackTrace();
+		                retries++;
+		            } catch (InterruptedException ex) {
+		                logger.finest("InterruptedException occurred: " + ex);
+		                ex.printStackTrace();
+		                Thread.currentThread().interrupt(); // restore the interrupted status
+		                break;
+		            }}
+	        if(retries==5)  
+	        	 localFailThreadCounter++;
 	        
 	      }
 	    }

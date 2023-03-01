@@ -9,10 +9,10 @@ public class Parameters {
 	 String address;
 	 static public Parameters getInstance(){
 		 Parameters Parameters = new Parameters();
-		 Parameters.maxThreads = 128;
-		 Parameters.numberSkiers = 1000;
+		 Parameters.maxThreads = 256;
+		 Parameters.numberSkiers = 100000;
 		 Parameters.skiLifts = 40;
-		 Parameters.address = "http://localhost:8080";
+		 Parameters.address = "http://155.248.237.222:8080";
 		 return Parameters;
 		 }
 

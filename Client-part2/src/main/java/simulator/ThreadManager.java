@@ -27,9 +27,9 @@ public class ThreadManager implements Runnable {
 	  public void run() {
 	    
 	    long initializationTime = System.currentTimeMillis();
-	    int firstPhase = 5;
+	    int firstPhase = 32;
 	    int secondPhase=parameters.getMaxThreads();
-	    
+	    int currentStart=1;
 	    ExecutorService pool = Executors.newFixedThreadPool(firstPhase+secondPhase);
 	    
 	    List<Future<List<ResultInfo>>> response = new ArrayList<>();
@@ -38,11 +38,29 @@ public class ThreadManager implements Runnable {
 	    int skierRange = parameters.getNumberSkiers() / firstPhase;
 	    int startTime = 1;
 	    int endTime = 60;
-	    int numPost = 100;
+	    int numPost = 1000;
+	    
+	/*    
+	    final CountDownLatch phaseLatch = new CountDownLatch((int)Math.ceil(1));
+	    for (int i = 0; i < 1; i++){
+	    	Callable<List<ResultInfo>> newThread = new SkiApiCallable(phaseLatch, successThreadCounter, failThreadCounter,
+	    		  parameters.getAddress(), 1, 1 + skierRange - 1, startTime, endTime,
+	    		  parameters.getSkiLifts(), 500);
+	    	 response.add(pool.submit(newThread));
+	    }
+	    try {
+			phaseLatch.await();
+		} catch (InterruptedException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+
+
+*/
 
 	    // Phase one
 	    try {
-	    	int currentStart = 1;
+	    	 currentStart = 1;
 		    // Wait until 32 threads post 1000 requests.
 		    final CountDownLatch phaseLatch = new CountDownLatch((int)Math.ceil(firstPhase));
 		    for (int i = 0; i < firstPhase; i++) {
@@ -60,17 +78,18 @@ public class ThreadManager implements Runnable {
 
 
 	    // Create remaining threads
-	    skierRange = parameters.getNumberSkiers() / (parameters.getMaxThreads() - 32);
+	    skierRange = parameters.getNumberSkiers() / secondPhase;
 	    startTime = 61;
 	    endTime = 360;
-	    numPost = parameters.getNumberSkiers() -32000;
+	    int numRequestsPerThread  = 68000/secondPhase;
+	    int remainder = 68000 % secondPhase;
 	    
 	    //Phase two.
 	    try {
-	    	int currentStart = 1;
 		    // Wait until remaining threads post remaining requests.
-		    final CountDownLatch phaseLatch = new CountDownLatch((int)Math.ceil(firstPhase));
+		    final CountDownLatch phaseLatch = new CountDownLatch((int)Math.ceil(secondPhase));
 		    for (int i = 0; i < secondPhase; i++) {
+		    	 numPost = numRequestsPerThread + (i < remainder ? 1 : 0);
 		    	Callable<List<ResultInfo>> newThread = new SkiApiCallable(phaseLatch, successThreadCounter, failThreadCounter,
 		    		  parameters.getAddress(), currentStart, currentStart + skierRange - 1, startTime, endTime,
 		    		  parameters.getSkiLifts(), numPost);
@@ -104,7 +123,7 @@ public class ThreadManager implements Runnable {
 	    System.out.println("----------------------------------------------------------------------");
 	    System.out.println("Total Run Time (WallTime): " + wallTime + "ms");
 	    System.out.println("----------------------------------------------------------------------");
-	    System.out.println("Throughput in Requests Per Second: " + totalThroughput  + "ms");
+	    System.out.println("Throughput in Requests Per Second: " + totalThroughput*1000 );
 	    System.out.println("----------------------------------------------------------------------");
 	    System.out.println("----------------------------------------------------------------------");
 	    try {
@@ -113,8 +132,8 @@ public class ThreadManager implements Runnable {
 	        System.out.println("----------------------------------------------------------------------");
 	        System.out.println("Median Response Time: " + evaluator.medianResponseTime()+ "ms");
 	        System.out.println("----------------------------------------------------------------------");
-	        System.out.println("Throughput: " + (double)evaluator.NumberOfRequest()/(double)wallTime);
-	        System.out.println("----------------------------------------------------------------------");
+	 //       System.out.println("Throughput in Requests Per Second: " + (double)evaluator.NumberOfRequest()/(double)wallTime);
+	 //       System.out.println("----------------------------------------------------------------------");
 	        System.out.println("P99 (99th percentile) Response Time: " + evaluator.P99ResponseTime()+ "ms");
 	        System.out.println("----------------------------------------------------------------------");
 	        System.out.println("Min Response Time: " + evaluator.minResponeTime()+ "ms");
