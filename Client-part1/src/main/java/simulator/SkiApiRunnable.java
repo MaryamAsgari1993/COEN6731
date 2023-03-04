@@ -1,9 +1,8 @@
 package simulator;
 import java.util.Random;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.logging.Logger;
-
-
 import io.swagger.client.ApiClient;
 import io.swagger.client.ApiException;
 import io.swagger.client.api.SkiersApi;
@@ -14,7 +13,7 @@ public class SkiApiRunnable implements Runnable {
 
 	  private final Logger logger = Logger.getLogger(SkiApiRunnable.class.getName());
 
-	  private final CountDownLatch finishCount;
+//	  private final CountDownLatch finishCount;
 	  private final Counter successThreadCounter;
 	  private final Counter failThreadCounter;
 	  private SkiersApi apiInstance;
@@ -27,12 +26,13 @@ public class SkiApiRunnable implements Runnable {
 	  private int numPost;
 	  private final Random random = new Random();
 	  private final int MAX_RETRIES = 5;
+	  private AtomicInteger totalPost;
 
 
-	  public SkiApiRunnable(CountDownLatch finishCount, Counter successThreadCounter,
+	  public SkiApiRunnable(Counter successThreadCounter,
 	      Counter failThreadCounter, String urlBase, int startIDRange, int endIDRange, int startTime,
-	      int endTime, int liftRange, int numPost) {
-	    this.finishCount = finishCount;
+	      int endTime, int liftRange, int numPost, AtomicInteger totalPost) {
+//	    this.finishCount = finishCount;
 	    this.successThreadCounter = successThreadCounter;
 	    this.failThreadCounter = failThreadCounter;
 	    this.startIDRange = startIDRange;
@@ -44,6 +44,7 @@ public class SkiApiRunnable implements Runnable {
 	    this.apiInstance = new SkiersApi();
 	    this.client = apiInstance.getApiClient();
 	    client.setBasePath(urlBase);
+	    this.totalPost=totalPost;
 	  }
 	 
 
@@ -53,6 +54,11 @@ public class SkiApiRunnable implements Runnable {
 	    int localFailThreadCounter = 0;
 
 	    for (int i = 0; i < numPost; i++) {
+	    	int currentPost=totalPost.incrementAndGet();
+	    	if(currentPost>10000)
+	    		break;
+	    	
+	    	
 	      int skierId = random.ints(startIDRange, endIDRange + 1).findAny().getAsInt();
 	      int time = random.ints(startTime, endTime + 1).findAny().getAsInt();
 	      int lift = random.ints(1, liftRange + 1).findAny().getAsInt();
@@ -61,7 +67,7 @@ public class SkiApiRunnable implements Runnable {
 	      liftRide.setTime(time);
 	      
 	      try {
-	    	//writeNewLiftRide(LiftRide body, Integer resortID, String seasonID, String dayID, Integer skierID) 
+	    	 
 	        apiInstance.writeNewLiftRide(liftRide, 1, "2022", "1", skierId);
 	        localSuccessThreadCounter++;
 	      } catch (ApiException e) {
@@ -80,24 +86,24 @@ public class SkiApiRunnable implements Runnable {
 	                break; // exit the loop if the request is successful
 	            } catch (ApiException ex) {
 		               // localFailThreadCounter++;
-		                logger.finest("ApiException occurred: " + ex);
+		                logger.finest("ApiException: " + ex);
 		                ex.printStackTrace();
 		                retries++;
 		            } catch (InterruptedException ex) {
-		                logger.finest("InterruptedException occurred: " + ex);
+		                logger.finest("InterruptedException: " + ex);
 		                ex.printStackTrace();
 		                Thread.currentThread().interrupt(); // restore the interrupted status
 		                break;
 		            }}
 	        if(retries==5)  
 	        	 localFailThreadCounter++;
-	        
 	      }
+	     
 	    }
 	    // Synchronize local status to global status
 	    successThreadCounter.incrementByValue(localSuccessThreadCounter);
 	    failThreadCounter.incrementByValue(localFailThreadCounter);
-	    finishCount.countDown();
+	//    finishCount.countDown();
 	  }
 
 	}

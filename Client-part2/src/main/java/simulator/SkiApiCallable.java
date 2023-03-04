@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.logging.Logger;
 
 import evaluation.ResultInfo;
@@ -20,8 +21,7 @@ import io.swagger.client.model.LiftRide;
 public class SkiApiCallable implements Callable<List<ResultInfo>> {
 
 	  private final Logger logger = Logger.getLogger(SkiApiCallable.class.getName());
-
-	  private final CountDownLatch finishCount;
+//	  private final CountDownLatch finishCount;
 	  private final Counter successThreadCounter;
 	  private final Counter failThreadCounter;
 	  private SkiersApi apiInstance;
@@ -34,12 +34,13 @@ public class SkiApiCallable implements Callable<List<ResultInfo>> {
 	  private int numPost;
 	  private final Random random = new Random();
 	  private final int MAX_RETRIES = 5;
+	  AtomicInteger totalPost;
 
 
-	  public SkiApiCallable(CountDownLatch finishCount, Counter successThreadCounter,
+	  public SkiApiCallable(Counter successThreadCounter,
 	      Counter failThreadCounter, String urlBase, int startIDRange, int endIDRange, int startTime,
-	      int endTime, int liftRange, int numPost) {
-	    this.finishCount = finishCount;
+	      int endTime, int liftRange, int numPost, AtomicInteger totalPost) {
+//	    this.finishCount = finishCount;
 	    this.successThreadCounter = successThreadCounter;
 	    this.failThreadCounter = failThreadCounter;
 	    this.startIDRange = startIDRange;
@@ -51,6 +52,7 @@ public class SkiApiCallable implements Callable<List<ResultInfo>> {
 	    this.apiInstance = new SkiersApi();
 	    this.client = apiInstance.getApiClient();
 	    client.setBasePath(urlBase);
+	    this.totalPost=totalPost;
 	  }
 
 
@@ -62,6 +64,11 @@ public class SkiApiCallable implements Callable<List<ResultInfo>> {
 	    List<ResultInfo> result = new ArrayList<>();
 
 	    for (int i = 0; i < numPost; i++) {
+	    	int currentPost=totalPost.incrementAndGet();
+	    	if(currentPost>10000)
+	    		break;
+	    	
+	    	
 	      int skierId = random.ints(startIDRange, endIDRange + 1).findAny().getAsInt();
 	      int time = random.ints(startTime, endTime + 1).findAny().getAsInt();
 	      int lift = random.ints(1, liftRange + 1).findAny().getAsInt();
@@ -115,7 +122,7 @@ public class SkiApiCallable implements Callable<List<ResultInfo>> {
 	    // Synchronize local status to global status
 	    successThreadCounter.incrementByValue(localSuccessThreadCounter);
 	    failThreadCounter.incrementByValue(localFailThreadCounter);
-	    finishCount.countDown();
+//	    finishCount.countDown();
 	    return result;
 	  }
 

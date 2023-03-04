@@ -9,7 +9,7 @@ public class Parameters {
 	 String address;
 	 static public Parameters getInstance(){
 		 Parameters Parameters = new Parameters();
-		 Parameters.maxThreads = 256;
+		 Parameters.maxThreads = 32;
 		 Parameters.numberSkiers = 100000;
 		 Parameters.skiLifts = 40;
 		 Parameters.address = "http://155.248.237.222:8080";
